@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BES Lead Scorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --evergreen:#1E3B29;
+    --chartreuse:#BA9F38;
+    --cream:#FFF2DB;
+    --denim:#4F5761;
+    --periwinkle:#B1BACB;
+    --disq:#A23B3B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--cream);
+    font-family:'Archivo',sans-serif;
+    color:var(--evergreen);
+    padding:28px 22px;
+  }
+  .shell{
+    max-width:1080px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start;
+  }
+  .left{min-width:0;}
+  .brand-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .wordmark{font-family:'Barlow',sans-serif;font-weight:700;font-size:22px;letter-spacing:.18em;color:var(--evergreen);}
+  .tagline{font-family:'Barlow',sans-serif;font-weight:600;font-size:9.5px;letter-spacing:.22em;color:var(--denim);}
+  h1{font-size:38px;font-weight:800;margin:16px 0 6px;letter-spacing:-.02em;}
+  .sub{font-size:14px;color:var(--denim);margin:0 0 22px;max-width:560px;line-height:1.5;}
+  .group{margin-bottom:22px;}
+  .group-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px;border-bottom:2px solid var(--chartreuse);margin-bottom:8px;}
+  .group-label{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+  .group-cap{font-size:11px;color:var(--denim);font-weight:600;}
+  .items{display:flex;flex-direction:column;gap:5px;}
+  .row{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(79,87,97,.25);border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s;}
+  .row:hover{border-color:var(--chartreuse);}
+  .row.on{background:rgba(186,159,56,.14);border-color:var(--chartreuse);}
+  .box{flex:0 0 auto;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--denim);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .row.on .box{background:var(--chartreuse);border-color:var(--chartreuse);}
+  .box svg{display:none;}
+  .row.on .box svg{display:block;}
+  .row-label{flex:1;font-size:13.5px;line-height:1.35;}
+  .pts{font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--evergreen);}
+  .pts.neg{color:var(--disq);}
+  .group-foot{display:flex;gap:12px;align-items:center;font-size:11.5px;color:var(--denim);margin-top:7px;padding-left:2px;}
+  .capped-note{color:var(--chartreuse);font-weight:700;}
+  .capped-note.hide{display:none;}
+  .right{position:sticky;top:28px;}
+  .score-card{background:var(--evergreen);border-radius:14px;padding:24px 22px;color:var(--cream);}
+  .score-label{font-size:10.5px;letter-spacing:.2em;color:var(--periwinkle);font-weight:600;}
+  .score-num{font-size:72px;font-weight:800;line-height:1;margin:4px 0 10px;font-variant-numeric:tabular-nums;}
+  .tier-badge{display:inline-block;padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--cream);}
+  .tier-note{font-size:12.5px;line-height:1.5;color:var(--periwinkle);margin:12px 0 0;}
+  .thermo{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,242,219,.18);display:flex;flex-direction:column;gap:9px;}
+  .thermo-row{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+  .thermo-name{flex:1;font-weight:600;}
+  .thermo-min{color:var(--periwinkle);font-variant-numeric:tabular-nums;}
+  .thermo-dot{width:12px;height:12px;border-radius:50%;border:2px solid;}
+  .reset{margin-top:20px;width:100%;padding:11px;border:1.5px solid var(--chartreuse);background:transparent;color:var(--chartreuse);border-radius:8px;font-weight:700;font-size:13px;font-family:'Archivo',sans-serif;cursor:pointer;}
+  .reset:disabled{opacity:.4;cursor:default;}
+  .divider{height:3px;background:var(--chartreuse);margin:16px 0;border-radius:2px;}
+  .disclaimer{font-size:11.5px;color:var(--denim);line-height:1.5;margin:0;}
+  @media(max-width:760px){.shell{grid-template-columns:1fr;}.right{position:static;}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="left">
+    <div class="brand-row">
+      <span class="wordmark">BRANCH</span>
+      <span class="tagline">STRATEGY FIRST. TACTICS SECOND. ALWAYS.</span>
+    </div>
+    <h1>BES Lead Scorer</h1>
+    <p class="sub">Check the signals a lead shows. Score and tier update live. Group caps and negative deductions are applied as in the model.</p>
+    <div id="groups"></div>
+  </div>
+
+  <aside class="right">
+    <div class="score-card">
+      <div class="score-label">LIVE SCORE</div>
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="tier-badge" id="tierBadge">COLD</div>
+      <p class="tier-note" id="tierNote"></p>
+      <div class="thermo" id="thermo"></div>
+      <button class="reset" id="resetBtn" disabled>Reset lead</button>
+    </div>
+    <div class="divider"></div>
+    <p class="disclaimer">Scratch calculator. Nothing is saved. Refresh clears the board.</p>
+  </aside>
+</div>
+
+<script>
+const EVERGREEN="#1E3B29",CHARTREUSE="#BA9F38",CREAM="#FFF2DB",DENIM="#4F5761",PERIWINKLE="#B1BACB",DISQ="#A23B3B";
+
+const GROUPS=[
+  {key:"web",label:"Engagement / Website Behavior",cap:30,items:[
+    {id:"E1",pts:10,label:"Viewed any Services page (1+ times)"},
+    {id:"E2",pts:5,label:"Viewed any Markets page (1+ times)"},
+    {id:"E3",pts:15,label:"Viewed Contact page"},
+    {id:"E4",pts:10,label:"Visited site 3+ times in 30 days"},
+    {id:"E5",pts:5,label:"Viewed Approach or About page"}]},
+  {key:"email",label:"Engagement / Email Behavior",cap:15,items:[
+    {id:"E6",pts:3,label:"Opened a marketing email (within 30 days)"},
+    {id:"E7",pts:5,label:"Clicked a link in a marketing email"},
+    {id:"E8",pts:10,label:"Replied to a marketing email"}]},
+  {key:"content",label:"Engagement / Blog & Content",cap:15,items:[
+    {id:"E9",pts:3,label:"Read 1 blog post"},
+    {id:"E10",pts:8,label:"Read 3+ blog posts"},
+    {id:"E11",pts:15,label:"Submitted any form"}]},
+  {key:"direct",label:"Engagement / Direct",cap:30,items:[
+    {id:"E12",pts:25,label:"Submitted Contact form (/contact/)"},
+    {id:"E13",pts:30,label:"Booked a meeting"},
+    {id:"E14",pts:20,label:"Replied to sales email (1:1)"}]},
+  {key:"role",label:"Fit / Role & Title",cap:25,items:[
+    {id:"F1",pts:20,label:"Principal, Partner, Director, VP, President, Owner"},
+    {id:"F2",pts:15,label:"Project Manager, Architect, Engineer, Counsel"},
+    {id:"F3",pts:15,label:"Facilities, Property Manager, Asset Manager"},
+    {id:"F4",pts:5,label:"Associate, Designer, Coordinator"}]},
+  {key:"company",label:"Fit / Company & Market Type",cap:25,items:[
+    {id:"F5",pts:15,label:"Architecture / Design firm"},
+    {id:"F6",pts:10,label:"Law firm / Legal"},
+    {id:"F7",pts:15,label:"Real estate developer / Owner"},
+    {id:"F8",pts:15,label:"General contractor / CM"},
+    {id:"F9",pts:25,label:"University / Hospital / Institution"}]},
+  {key:"geo",label:"Fit / Geography",cap:10,items:[
+    {id:"F10",pts:10,label:"Core New England (MA, RI, CT, NH, ME, VT)"},
+    {id:"F11",pts:5,label:"Extended Northeast (NY, NJ, PA)"}]},
+  {key:"neg",label:"Negative Scoring",cap:null,items:[
+    {id:"N1",pts:-10,label:"Personal email (gmail, yahoo, hotmail, aol)"},
+    {id:"N2",pts:-15,label:"Student, Intern, Professor, Academic"},
+    {id:"N3",pts:-10,label:"No email engagement in 90+ days"},
+    {id:"N4",pts:-25,label:"Unsubscribed from all email"},
+    {id:"N5",pts:-20,label:"Recruiter, Vendor"},
+    {id:"N6",pts:-50,label:"Marked as competitor (manual tag)"}]}
+];
+
+const TIERS=[
+  {name:"Hot Lead",min:75,color:CHARTREUSE,note:"High fit + engagement. Alert sales, follow up within 24 hours."},
+  {name:"MQL",min:50,color:EVERGREEN,note:"Meaningful fit + engagement. Create task, notify, move to MQL."},
+  {name:"Warm",min:30,color:DENIM,note:"Early signal. Enroll in nurture, flag for monitoring."},
+  {name:"Cold",min:0,color:PERIWINKLE,note:"Engaging but not yet qualified. Keep watching."},
+  {name:"Disqualified",min:-Infinity,color:DISQ,note:"Negatives outweigh positives. Suppress and exclude."}
+];
+
+const checked={};
+const CHECK_SVG='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5L4.8 9L10 3" stroke="'+EVERGREEN+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function fmt(n){return n>0?"+"+n:""+n;}
+
+function buildGroups(){
+  const wrap=document.getElementById("groups");
+  GROUPS.forEach(g=>{
+    const sec=document.createElement("section");
+    sec.className="group";
+    sec.innerHTML=
+      '<div class="group-head"><span class="group-label">'+g.label+'</span>'+
+      '<span class="group-cap">'+(g.cap==null?"no cap":"cap "+g.cap)+'</span></div>'+
+      '<div class="items" id="items-'+g.key+'"></div>'+
+      '<div class="group-foot"><span>Subtotal: <strong id="sub-'+g.key+'">0</strong></span>'+
+      '<span class="capped-note hide" id="cap-'+g.key+'"></span></div>';
+    wrap.appendChild(sec);
+    const items=sec.querySelector("#items-"+g.key);
+    g.items.forEach(it=>{
+      const row=document.createElement("label");
+      row.className="row";
+      row.innerHTML='<span class="box">'+CHECK_SVG+'</span>'+
+        '<span class="row-label">'+it.label+'</span>'+
+        '<span class="pts'+(it.pts<0?" neg":"")+'">'+fmt(it.pts)+'</span>';
+      row.addEventListener("click",()=>{checked[it.id]=!checked[it.id];row.classList.toggle("on",checked[it.id]);recalc();});
+      items.appendChild(row);
+    });
+  });
+}
+
+function tierFor(score){return TIERS.find(t=>score>=t.min);}
+
+function recalc(){
+  let total=0;
+  GROUPS.forEach(g=>{
+    const raw=g.items.reduce((s,it)=>s+(checked[it.id]?it.pts:0),0);
+    const applied=g.cap==null?raw:Math.min(raw,g.cap);
+    total+=applied;
+    document.getElementById("sub-"+g.key).textContent=fmt(raw);
+    const capEl=document.getElementById("cap-"+g.key);
+    if(g.cap!=null&&raw>g.cap){capEl.textContent="capped at "+g.cap+" (was +"+raw+")";capEl.classList.remove("hide");}
+    else{capEl.classList.add("hide");}
+  });
+  const tier=tierFor(total);
+  document.getElementById("scoreNum").textContent=total;
+  const badge=document.getElementById("tierBadge");
+  badge.textContent=tier.name.toUpperCase();
+  badge.style.background=tier.color;
+  document.getElementById("tierNote").textContent=tier.note;
+  document.querySelectorAll(".thermo-dot").forEach(dot=>{
+    const min=parseFloat(dot.dataset.min);
+    dot.style.background=total>=min?dot.dataset.color:"transparent";
+  });
+  document.getElementById("resetBtn").disabled=!Object.values(checked).some(Boolean);
+}
+
+function buildThermo(){
+  const wrap=document.getElementById("thermo");
+  TIERS.slice(0,4).reverse().forEach(t=>{
+    const row=document.createElement("div");
+    row.className="thermo-row";
+    row.innerHTML='<span class="thermo-name">'+t.name+'</span>'+
+      '<span class="thermo-min">'+t.min+'+</span>'+
+      '<span class="thermo-dot" data-min="'+t.min+'" data-color="'+t.color+'" style="border-color:'+t.color+'"></span>';
+    wrap.appendChild(row);
+  });
+}
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  Object.keys(checked).forEach(k=>delete checked[k]);
+  document.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));
+  recalc();
+});
+
+buildGroups();
+buildThermo();
+recalc();
+</script>
+</body>
+</html>
